@@ -1,6 +1,8 @@
 # LEVEL/UP — Tienda de videojuegos (React)
 
-Entrega 2 de **DSY1104 Desarrollo Fullstack II**. Migración de la tienda LEVEL/UP (HTML + JS + Bootstrap, entrega 1) a una SPA en **React 18**, con **Bootstrap 5** responsivo, base de datos simulada en JavaScript con CRUD y persistencia en `localStorage`, y pruebas unitarias con **Jasmine + Karma**.
+Evaluación Final Transversal de **DSY1104 Desarrollo Fullstack II**. SPA en **React 18** + **Bootstrap 5** que consume la API REST del backend **Spring Boot** (`levelup-backend`): autenticación **JWT** con roles y renovación de token, sesión persistente al recargar y CRUD real contra base de datos. Pruebas unitarias con **Jasmine + Karma** (144 tests).
+
+> Backend: repositorio `levelup-backend` (Spring Boot 3 + JPA + Spring Security + Swagger). Documentación en `docs/` (ERS v3, Manual de usuario, APIs e Integración, Cobertura de testing).
 
 **Equipo:** Max Quijada · Bastián Muñoz · Andrés Camilo Cruz
 
@@ -17,6 +19,10 @@ Entrega 2 de **DSY1104 Desarrollo Fullstack II**. Migración de la tienda LEVEL/
 - Google Chrome (Karma ejecuta las pruebas en ChromeHeadless)
 
 ## Cómo ejecutar
+
+1. Levantar el backend (`./mvnw spring-boot:run` en `levelup-backend`, queda en http://localhost:8080, Swagger en `/swagger-ui.html`).
+2. Copiar `.env.example` a `.env` y ajustar `VITE_API_URL` si el backend no está en `http://localhost:8080/api` (en AWS se usa `/api` detrás de Nginx).
+3. Ejecutar el frontend:
 
 ```bash
 npm install

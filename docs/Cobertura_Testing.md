@@ -1,10 +1,11 @@
 # Documento de cobertura de testing
 
-**Proyecto:** LEVEL/UP — Tienda online de videojuegos (frontend React)\
-**Asignatura:** DSY1104 Desarrollo Fullstack II — Evaluación Parcial 2\
+**Proyecto:** LEVEL/UP — Tienda online de videojuegos (frontend React + backend Spring Boot)\
+**Asignatura:** DSY1104 Desarrollo Fullstack II — Evaluación Final Transversal\
 **Equipo:** Max Quijada · Bastián Muñoz · Andrés Camilo Cruz\
-**Herramientas:** Jasmine 5.5 · Karma 6.4 · Chrome Headless · babel-plugin-istanbul + karma-coverage · @testing-library/react\
-**Resultado:** **135 pruebas, 135 exitosas, 0 fallidas**, ejecutadas en unos 2,5 s
+**Herramientas frontend:** Jasmine 5.5 · Karma 6.4 · Chrome Headless · babel-plugin-istanbul + karma-coverage · @testing-library/react\
+**Herramientas backend:** JUnit 5 · Spring MockMvc · JaCoCo · Postman / Newman\
+**Resultado:** frontend **144 de 144 pruebas exitosas** (91,2 % de líneas) · backend **35 de 35 pruebas exitosas** (96,5 % de líneas) · Postman **34 de 34 aserciones**
 
 ---
 
@@ -12,7 +13,7 @@
 
 El objetivo es verificar la lógica y el comportamiento de los componentes del frontend React y de las capas que los sostienen: datos, servicios, contexto y utilidades. Se cubren las cinco categorías propuestas por el docente (renderizado, renderizado condicional, props, estado y eventos), más el uso de mocks y el análisis de cobertura.
 
-**Dentro del alcance:** componentes reutilizables, páginas de la tienda y del panel admin, reducer del carrito, base de datos simulada (CRUD), servicios de autenticación, compra e integración con RAWG, validadores y utilidades.
+**Dentro del alcance:** componentes reutilizables, páginas de la tienda y del panel admin, reducer del carrito, capa de datos conectada a la API (CRUD), cliente HTTP con JWT y renovación de token, servicios de autenticación, compra e integración con RAWG, validadores y utilidades. En el backend: endpoints REST, reglas de seguridad por rol, JWT, lógica de checkout y validaciones (sección 9).
 
 **Fuera del alcance:** pruebas end-to-end en navegador real (Cypress o Playwright), pruebas visuales y de rendimiento, y `main.jsx` (solo monta la app).
 
@@ -116,15 +117,16 @@ npm test
 
 | Dependencia reemplazada | Técnica de Jasmine | Para qué |
 |----------|--------------|--------------------|
-| `paymentGateway.charge` (pasarela de pago) | `spyOn(...).and.returnValue({ approved })` y `.and.returnValues(...)` | Forzar un pago aprobado o rechazado y probar el reintento sin depender de la tarjeta. |
+| **API REST completa** (`apiClient.transport`) | Servidor falso en memoria (`src/test/fakeApi.js`) que implementa las mismas rutas, códigos HTTP y mensajes que el backend | Probar login, CRUD, checkout (tarjeta aprobada o `4000 0000 0000 0002` rechazada), permisos 401/403 y reintento de pago sin levantar el backend. Registra cada petición para verificar qué llamó el frontend. |
+| `apiClient.post` / `put` / `delete` | `spyOn(...).and.callThrough()`, `.and.returnValue(Promise)` | Verificar que el frontend envía al backend solo `id` y `cantidad` en el checkout, y el registro completo en un PUT. |
+| `apiClient.transport` con 401 | `apiClient.transport = async req => ...` | Simular un JWT expirado y comprobar que se renueva con el refresh token y se reintenta la petición. |
 | `window.fetch` (API RAWG) | `spyOn(window, 'fetch').and.returnValue(Promise)` y `jasmine.createSpy().and.callFake(...)` | Simular respuestas OK, errores HTTP 500, red caída y resultados vacíos. |
 | `rawgService.syncCovers` | `spyOn(...).and.returnValue(Promise.resolve/reject)` | Probar la notificación del Dashboard en los casos de éxito y de error. |
-| `authService.login` / `currentUser` | `.and.throwError(...)`, `.and.returnValue(...)` | Probar el mensaje de error y la redirección por rol sin credenciales reales. |
+| `authService.login` | `.and.returnValue(Promise.resolve/reject)` | Probar el mensaje de error y la redirección por rol sin credenciales reales. |
 | `db.games.create` | `spyOn(...).and.callThrough()` | Verificar los argumentos con que el formulario llama al CRUD. |
-| `Storage.prototype.setItem` | `spyOn(...).and.callThrough()` | Comprobar que cada escritura persiste en `localStorage`. |
 | Callbacks (onClick, onChange…) | `jasmine.createSpy()` | Verificar que el componente emite el evento con los argumentos correctos. |
 
-Los servicios se exportan como **objetos** (`authService`, `paymentGateway`, `rawgService`) y no como funciones sueltas. Así `spyOn` puede reemplazar sus métodos: los exports de un módulo ES no se pueden redefinir, pero las propiedades de un objeto sí.
+Los servicios se exportan como **objetos** (`authService`, `apiClient`, `rawgService`) y no como funciones sueltas. Así `spyOn` puede reemplazar sus métodos: los exports de un módulo ES no se pueden redefinir, pero las propiedades de un objeto sí.
 
 ---
 
@@ -132,8 +134,8 @@ Los servicios se exportan como **objetos** (`authService`, `paymentGateway`, `ra
 
 ### 6.1 Ejecución
 ```
-Chrome Headless 156.0.0.0 (Windows 10): Executed 135 of 135 SUCCESS (2.5 secs)
-TOTAL: 135 SUCCESS
+Chrome Headless 158.0.0.0 (Linux 0.0.0): Executed 144 of 144 SUCCESS (2.1 secs)
+TOTAL: 144 SUCCESS
 ```
 El log completo está en `docs/evidencias/karma-run.txt`.
 
@@ -141,18 +143,18 @@ El log completo está en `docs/evidencias/karma-run.txt`.
 
 | Métrica | Cubierto | Total | % | Umbral |
 |---|---|---|---|---|
-| Statements | 1170 | 1287 | **90,91%** | 70% ✔ |
-| Branches | 785 | 940 | **83,51%** | 55% ✔ |
-| Functions | 438 | 507 | **86,39%** | 65% ✔ |
-| Lines | 976 | 1054 | **92,59%** | 70% ✔ |
+| Statements | 1252 | 1396 | **89,68%** | 70% ✔ |
+| Branches | 822 | 994 | **82,70%** | 55% ✔ |
+| Functions | 463 | 539 | **85,90%** | 65% ✔ |
+| Lines | 1052 | 1153 | **91,24%** | 70% ✔ |
 
 ### 6.3 Cobertura por módulo (statements / branches / lines)
 
 | Módulo | Stmts | Branch | Lines | Comentario |
 |---|---|---|---|---|
 | `src/hooks` | 97,1% | 100% | 100% | `useCollection` y `useForm`, cubiertos de forma indirecta por las páginas. |
-| `src/services` | 98,4% | 92,9% | 100% | Reglas de compra, auth y RAWG, todas con mocks. |
-| `src/data` | 98,6% | 94,1% | 98,2% | CRUD completo, suscripción y JSON corrupto. |
+| `src/services` | 93,2% | 84,7% | 94,2% | Cliente HTTP (JWT y renovación), compra, auth y RAWG. |
+| `src/data` | 98,6% | 82,6% | 98,3% | Caché de la API: carga por rol, CRUD (POST/PUT/DELETE) y suscripción. |
 | `src/components/common` | 97,1% | 94,6% | 96,6% | Componentes reutilizables. |
 | `src/utils` | 98,5% | 85,3% | 98,3% | Validadores y catálogo. |
 | `src/context` | 94,2% | 79,3% | 97,8% | Reducer y providers. |
@@ -172,7 +174,8 @@ El detalle por archivo está en `docs/evidencias/coverage.txt`; el reporte HTML 
 
 - La lógica de negocio crítica (precios con oferta, cupón, stock, pago aprobado/rechazado/reintento y CRUD) supera el 95% de cobertura.
 - Los flujos completos de usuario (registro → login → carrito → checkout → pago) se prueban integrados con el router y los Context reales. Solo se reemplazan las dependencias externas.
-- Cada prueba es independiente: parte de los datos semilla y no depende del orden de ejecución.
+- Cada prueba es independiente: el servidor falso se reinicia con los datos semilla antes de cada prueba.
+- La integración con la API se prueba en dos niveles: el frontend contra un servidor falso con el mismo contrato, y el backend real con MockMvc y Postman.
 
 **Brechas identificadas y justificación**
 
@@ -193,10 +196,46 @@ El detalle por archivo está en `docs/evidencias/coverage.txt`; el reporte HTML 
 
 ---
 
-## 8. Cómo reproducir
+## 8. Cómo reproducir (frontend)
 
 ```bash
 npm install
 npm test             # ejecuta una vez, muestra el resumen y genera coverage/
 npm run test:watch   # modo observación; abrir http://localhost:9876 para ver el reporte de Jasmine
+```
+
+---
+
+## 9. Pruebas del backend (Spring Boot)
+
+### 9.1 Estrategia
+
+| Tipo | Herramienta | Qué verifica |
+|---|---|---|
+| Unitarias | JUnit 5 + AssertJ (`UnitTests`) | Pasarela de pago, generación de JWT con rol, rechazo de JWT alterado, firmado con otra clave o expirado, precio final con descuento. |
+| Integración | `@SpringBootTest` + MockMvc + H2 en memoria | Cada endpoint con la seguridad real: login, registro, refresh con rotación, logout, 401/403 por rol, CRUD de productos, categorías y usuarios, checkout aprobado/rechazado/sin stock, órdenes de invitado, reseñas y Swagger. Cada prueba corre en una transacción que se revierte. |
+| API manual/automática | Postman + Newman | 29 peticiones con 34 aserciones en orden de uso real (`docs/LEVELUP_API.postman_collection.json` del backend). |
+
+### 9.2 Resultados
+
+```
+Tests run: 35, Failures: 0, Errors: 0, Skipped: 0
+```
+
+| Métrica JaCoCo | Cubierto | Total | % |
+|---|---|---|---|
+| Instrucciones | 2894 | 3090 | **93,7%** |
+| Líneas | 388 | 402 | **96,5%** |
+| Ramas | 88 | 128 | **68,8%** |
+| Métodos | 148 | 171 | **86,5%** |
+
+La cobertura de ramas es menor porque los métodos generados por Lombok (`equals`, `hashCode`, builders) cuentan ramas que no tienen lógica propia del proyecto.
+
+### 9.3 Cómo reproducir
+
+```bash
+cd levelup-backend
+mvn test                       # reporte en target/site/jacoco/index.html
+mvn spring-boot:run            # en otra terminal:
+npx newman run docs/LEVELUP_API.postman_collection.json
 ```

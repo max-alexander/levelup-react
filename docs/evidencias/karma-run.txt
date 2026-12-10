@@ -1,223 +1,322 @@
-
-> levelup-react@2.0.0 test
-> karma start karma.conf.cjs --single-run
-
 Webpack bundling...
-02 11 2026 22:55:54.332:INFO [karma-server]: Karma v6.4.4 server started at http://localhost:9876/
-02 11 2026 22:55:54.335:INFO [launcher]: Launching browsers ChromeHeadless with concurrency unlimited
-02 11 2026 22:55:54.345:INFO [launcher]: Starting browser ChromeHeadless
-02 11 2026 22:55:55.004:INFO [Chrome Headless 156.0.0.0 (Windows 10)]: Connected on socket CUYFYLJqTEUENPhUAAAA with id 87342822
+asset commons.js 7.4 MiB [emitted] (name: commons) (id hint: commons)
+asset runtime.js 20.8 KiB [emitted] (name: runtime)
+asset index.spec.2780532619.js 465 bytes [emitted] (name: index.spec.2780532619)
+Entrypoint index.spec.2780532619 7.42 MiB = runtime.js 20.8 KiB commons.js 7.4 MiB index.spec.2780532619.js 465 bytes
+webpack 5.97.1 compiled successfully in 2940 ms
+10 12 2026 02:22:16.311:INFO [karma-server]: Karma v6.4.4 server started at http://localhost:9876/
+10 12 2026 02:22:16.313:INFO [launcher]: Launching browsers ChromeHeadless with concurrency unlimited
+10 12 2026 02:22:16.317:INFO [launcher]: Starting browser ChromeHeadless
+10 12 2026 02:22:17.247:INFO [Chrome Headless 158.0.0.0 (Linux 0.0.0)]: Connected on socket OUd3bpDER92F0hOmAAAA with id 52304730
 
   Button (props)
-    √ recibe la etiqueta y ejecuta la función onClick (22ms)
-    √ aplica variante y no dispara onClick cuando está deshabilitado (2ms)
+    ✓ recibe la etiqueta y ejecuta la función onClick (49ms)
+    ✓ aplica variante y no dispara onClick cuando está deshabilitado (3ms)
 
   AlertMessage (renderizado condicional)
-    √ no renderiza nada cuando no hay error (2ms)
-    √ muestra el mensaje solo cuando hay un error y permite cerrarlo (3ms)
+    ✓ no renderiza nada cuando no hay error (2ms)
+    ✓ muestra el mensaje solo cuando hay un error y permite cerrarlo (5ms)
 
   Pagination
-    √ calcula los números visibles con saltos (2ms)
-    √ no se muestra con una sola página y notifica el cambio de página (6ms)
+    ✓ calcula los números visibles con saltos (1ms)
+    ✓ no se muestra con una sola página y notifica el cambio de página (5ms)
 
   FormField
-    √ asocia label e input, y muestra el error con aria-invalid (5ms)
-    √ renderiza select y checkbox (4ms)
+    ✓ asocia label e input, y muestra el error con aria-invalid (7ms)
+    ✓ renderiza select y checkbox (3ms)
 
   ConfirmModal y GameImage
-    √ ConfirmModal se oculta con show=false y ejecuta confirm/cancel (5ms)
-    √ GameImage usa placeholder si no hay imagen o si la imagen falla (8ms)
+    ✓ ConfirmModal se oculta con show=false y ejecuta confirm/cancel (2ms)
+    ✓ GameImage usa placeholder si no hay imagen o si la imagen falla (6ms)
 
   Navegación y rutas protegidas
-    √ el navbar muestra login/registro sin sesión y el contador del carrito en 0 (69ms)
-    √ el contador del carrito se actualiza al agregar un producto (35ms)
-    √ el buscador del navbar navega al catálogo con el término (Enter sin sugerencia elegida) (102ms)
-    √ el administrador ve el acceso al panel en el menú de usuario (30ms)
-    √ redirige a /login si se intenta entrar al admin sin sesión (12ms)
-    √ un cliente no puede entrar al panel de administración (18ms)
-    √ el administrador accede al dashboard (panel cargado con React.lazy) (34ms)
-    √ cerrar sesión vuelve a mostrar el botón de ingreso (61ms)
-    √ rutas inexistentes muestran la página 404 (9ms)
+    ✓ el navbar muestra login/registro sin sesión y el contador del carrito en 0 (79ms)
+    ✓ el contador del carrito se actualiza al agregar un producto (35ms)
+    ✓ el buscador del navbar navega al catálogo con el término (Enter sin sugerencia elegida) (68ms)
+    ✓ el administrador ve el acceso al panel en el menú de usuario (26ms)
+    ✓ redirige a /login si se intenta entrar al admin sin sesión (9ms)
+    ✓ un cliente no puede entrar al panel de administración (14ms)
+    ✓ el administrador accede al dashboard (panel cargado con React.lazy) (24ms)
+    ✓ cerrar sesión vuelve a mostrar el botón de ingreso (54ms)
+    ✓ rutas inexistentes muestran la página 404 (6ms)
 
   suggestGames y filtro de precio (lógica)
-    √ prioriza títulos que empiezan con el texto y limita la cantidad (2ms)
-    √ filtra por rango de precio usando el precio con descuento (1ms)
+    ✓ prioriza títulos que empiezan con el texto y limita la cantidad (2ms)
+    ✓ filtra por rango de precio usando el precio con descuento (1ms)
 
   SearchBox (sugerencias en vivo)
-    √ muestra sugerencias con portada al escribir y las oculta si se borra (30ms)
-    √ con flechas y Enter abre el detalle de la sugerencia elegida (47ms)
-    √ "Ver todos los resultados" lleva al catálogo filtrado (45ms)
-    √ el catálogo filtra por precio desde el selector (30ms)
+    ✓ muestra sugerencias con portada al escribir y las oculta si se borra (23ms)
+    ✓ con flechas y Enter abre el detalle de la sugerencia elegida (27ms)
+    ✓ "Ver todos los resultados" lleva al catálogo filtrado (32ms)
+    ✓ el catálogo filtra por precio desde el selector (22ms)
 
   Tema claro/oscuro (Context + localStorage)
-    √ aplica el tema guardado y alterna al hacer clic (3ms)
-    √ usa el tema oscuro por defecto (1ms)
+    ✓ aplica el tema guardado y alterna al hacer clic (2ms)
+    ✓ usa el tema oscuro por defecto (1ms)
 
   reviewService (lógica de reseñas)
-    √ calcula promedio con un decimal y distribución por estrellas (0ms)
-    √ valida estrellas (1 a 5) y largo del comentario (0ms)
-    √ agrega una reseña, muestra el nombre abreviado e impide reseñar dos veces el mismo juego (2ms)
-    √ byGame filtra y ordena de la más reciente a la más antigua (1ms)
+    ✓ calcula promedio con un decimal y distribución por estrellas (1ms)
+    ✓ valida estrellas (1 a 5) y largo del comentario (0ms)
+    ✓ agrega una reseña en la API, muestra el nombre abreviado e impide reseñar dos veces el mismo juego (4ms)
+    ✓ byGame filtra y ordena de la más reciente a la más antigua (1ms)
 
   StarRatingInput (props, estado y eventos de teclado)
-    √ emite la estrella elegida con clic (3ms)
-    √ marca la estrella actual y se maneja con las flechas (4ms)
-    √ el hover previsualiza la calificación (4ms)
+    ✓ emite la estrella elegida con clic (3ms)
+    ✓ marca la estrella actual y se maneja con las flechas (2ms)
+    ✓ el hover previsualiza la calificación (3ms)
 
   Componentes de reseñas
-    √ ReviewList renderiza una reseña por elemento o un mensaje si no hay (4ms)
-    √ ReviewSummary muestra promedio y cantidad (1ms)
-    √ ReviewForm valida antes de enviar y entrega los datos por onSubmit (21ms)
+    ✓ ReviewList renderiza una reseña por elemento o un mensaje si no hay (4ms)
+    ✓ ReviewSummary muestra promedio y cantidad (3ms)
+    ✓ ReviewForm valida antes de enviar y entrega los datos por onSubmit (16ms)
 
   Reseñas integradas en la tienda y el admin
-    √ sin sesión invita a iniciar sesión en lugar de mostrar el formulario (20ms)
-    √ un cliente publica una reseña y el promedio se actualiza en vivo (34ms)
-    √ el administrador modera (elimina) una reseña (23ms)
+    ✓ sin sesión invita a iniciar sesión en lugar de mostrar el formulario (11ms)
+    ✓ un cliente publica una reseña y el promedio se actualiza en vivo (21ms)
+    ✓ el administrador modera (elimina) una reseña (42ms)
 
   GameCard (props y eventos)
-    √ renderiza los datos del juego recibido por props (3ms)
-    √ muestra precio tachado y badge cuando el juego está en oferta (2ms)
-    √ al hacer clic en "Agregar al carrito" ejecuta onAddToCart con el juego (6ms)
-    √ deshabilita la compra cuando no hay stock (3ms)
-    √ el botón de favorito refleja el estado y emite el id (4ms)
+    ✓ renderiza los datos del juego recibido por props (3ms)
+    ✓ muestra precio tachado y badge cuando el juego está en oferta (2ms)
+    ✓ al hacer clic en "Agregar al carrito" ejecuta onAddToCart con el juego (3ms)
+    ✓ deshabilita la compra cuando no hay stock (2ms)
+    ✓ el botón de favorito refleja el estado y emite el id (3ms)
 
   GameList (renderizado de listas)
-    √ renderiza una tarjeta por cada elemento del conjunto de datos (87ms)
-    √ muestra un estado vacío cuando no hay juegos (2ms)
-    √ cambia a vista de lista según la prop layout (3ms)
+    ✓ renderiza una tarjeta por cada elemento del conjunto de datos (64ms)
+    ✓ muestra un estado vacío cuando no hay juegos (1ms)
+    ✓ cambia a vista de lista según la prop layout (2ms)
 
   CatalogFilters (componente controlado)
-    √ emite los filtros actualizados al escribir y seleccionar (9ms)
-    √ el botón Limpiar llama a onReset (4ms)
+    ✓ emite los filtros actualizados al escribir y seleccionar (3ms)
+    ✓ el botón Limpiar llama a onReset (4ms)
 
   cartReducer (gestión del estado del carrito)
-    √ agrega un producto nuevo con cantidad 1 (0ms)
-    √ suma cantidades sin superar el stock disponible (1ms)
-    √ no agrega productos sin stock (0ms)
-    √ setQuantity actualiza, limita al stock y elimina si llega a 0 (1ms)
-    √ aplica solo cupones válidos y no muta el estado anterior (1ms)
-    √ remove y clear vacían el carrito; acciones desconocidas no cambian nada (1ms)
+    ✓ agrega un producto nuevo con cantidad 1 (1ms)
+    ✓ suma cantidades sin superar el stock disponible (1ms)
+    ✓ no agrega productos sin stock (1ms)
+    ✓ setQuantity actualiza, limita al stock y elimina si llega a 0 (1ms)
+    ✓ aplica solo cupones válidos y no muta el estado anterior (1ms)
+    ✓ remove y clear vacían el carrito; acciones desconocidas no cambian nada (1ms)
 
-  Base de datos simulada (CRUD + persistencia)
-    √ lee los datos semilla cuando localStorage está vacío (2ms)
-    √ crea registros con id autoincremental y persiste en localStorage (1ms)
-    √ impide ids duplicados (1ms)
-    √ actualiza sin cambiar el id y falla si no existe (0ms)
-    √ elimina registros y devuelve false si no existe (0ms)
-    √ devuelve copias: mutar el resultado no altera el almacenamiento (1ms)
-    √ notifica a los suscriptores en cada cambio (actualización en tiempo real) (0ms)
-    √ usa el valor por defecto si localStorage tiene JSON corrupto (1ms)
+  Capa de datos (caché de la API REST)
+    ✓ loadData trae productos, categorías y reseñas desde la API (1ms)
+    ✓ loadData carga usuarios y órdenes solo para el administrador (1ms)
+    ✓ create hace POST y agrega a la caché el registro con el id que asignó el servidor (0ms)
+    ✓ update envía el registro completo con los cambios (PUT) y actualiza la caché (0ms)
+    ✓ remove hace DELETE y quita el registro; si la API falla, la caché no cambia (0ms)
+    ✓ devuelve copias: mutar el resultado no altera la caché (0ms)
+    ✓ notifica a los suscriptores en cada cambio (actualización en tiempo real) (0ms)
+    ✓ usa el valor por defecto si localStorage tiene JSON corrupto (0ms)
 
   Admin · Productos
-    √ lista los productos y filtra por búsqueda (75ms)
-    √ crea un producto nuevo (CRUD: crear) y redirige a su ficha (37ms)
-    √ no guarda si hay errores de validación (25ms)
-    √ impide duplicar un juego en la misma plataforma (26ms)
-    √ edita un producto existente (CRUD: actualizar) con el formulario precargado (26ms)
-    √ elimina un producto tras confirmar (CRUD: eliminar) (70ms)
-    √ el listado de críticos muestra solo productos con stock ≤ 5 (19ms)
+    ✓ lista los productos y filtra por búsqueda (37ms)
+ERROR LOG: 'Warning: An update to %s inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act%s', 'CartProvider', '
+    at CartProvider (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:35401:3)
+    at FavoritesProvider (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:36028:3)
+    at AuthProvider (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:33453:3)
+    at ToastProvider (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:37239:3)
+    at ThemeProvider (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:36549:3)
+    at AppProviders (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:16396:3)
+    at Router (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:98349:15)
+    at MemoryRouter (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:98243:5)'
+ERROR: 'Warning: An update to %s inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act%s', 'CartProvider', '
+    at CartProvider (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:35401:3)
+    at FavoritesProvider (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:36028:3)
+    at AuthProvider (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:33453:3)
+    at ToastProvider (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:37239:3)
+    at ThemeProvider (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:36549:3)
+    at AppProviders (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:16396:3)
+    at Router (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:98349:15)
+    at MemoryRouter (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:98243:5)'
+ERROR LOG: 'Warning: An update to %s inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act%s', 'ToastProvider', '
+    at ToastProvider (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:37239:3)
+    at ThemeProvider (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:36549:3)
+    at AppProviders (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:16396:3)
+    at Router (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:98349:15)
+    at MemoryRouter (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:98243:5)'
+ERROR: 'Warning: An update to %s inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act%s', 'ToastProvider', '
+    at ToastProvider (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:37239:3)
+    at ThemeProvider (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:36549:3)
+    at AppProviders (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:16396:3)
+    at Router (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:98349:15)
+    at MemoryRouter (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:98243:5)'
+ERROR LOG: 'Warning: An update to %s inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act%s', 'MemoryRouter', '
+    at MemoryRouter (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:98243:5)'
+ERROR: 'Warning: An update to %s inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act%s', 'MemoryRouter', '
+    at MemoryRouter (http://localhost:9876/absolute/tmp/_karma_webpack_872798/commons.js?6fd98e2af03b441b539ecf6ef07438e0b83177af:98243:5)'
+    ✓ crea un producto nuevo (CRUD: crear) y redirige a su ficha (28ms)
+    ✓ no guarda si hay errores de validación (8ms)
+    ✓ impide duplicar un juego en la misma plataforma (12ms)
+    ✓ edita un producto existente (CRUD: actualizar) con el formulario precargado (13ms)
+    ✓ elimina un producto tras confirmar (CRUD: eliminar) (49ms)
+    ✓ el listado de críticos muestra solo productos con stock ≤ 5 (12ms)
 
   Admin · Categorías, usuarios y órdenes
-    √ no permite eliminar una categoría en uso (9ms)
-    √ renombrar una categoría actualiza sus productos (27ms)
-    √ crea un usuario y muestra su ficha con historial (29ms)
-    √ el administrador no puede eliminarse a sí mismo (8ms)
-    √ filtra órdenes por estado y abre la boleta (19ms)
-    √ reportes calculan las ventas pagadas (17ms)
+    ✓ no permite eliminar una categoría en uso (5ms)
+    ✓ renombrar una categoría actualiza sus productos (11ms)
+    ✓ crea un usuario y muestra su ficha con historial (19ms)
+    ✓ el administrador no puede eliminarse a sí mismo (5ms)
+    ✓ filtra órdenes por estado y abre la boleta (13ms)
+    ✓ cambia el estado de una orden desde la boleta (PATCH a la API) (14ms)
+    ✓ reportes calculan las ventas pagadas (7ms)
 
   Admin · Dashboard (sincronización RAWG mockeada)
-    √ con todas las portadas presentes el botón queda deshabilitado (21ms)
-    √ llama al servicio y notifica el resultado (21ms)
-    √ muestra un aviso si la API falla (22ms)
+    ✓ con todas las portadas presentes el botón queda deshabilitado (4ms)
+    ✓ llama al servicio y notifica el resultado (11ms)
+    ✓ muestra un aviso si la API falla (7ms)
 
   Login (estado del formulario y mocks)
-    √ el estado del formulario cambia cuando el usuario escribe (13ms)
-    √ muestra errores de validación y no llama al servicio si el formulario es inválido (11ms)
-    √ el error de validación desaparece cuando se corrige el campo (15ms)
-    √ muestra el mensaje de error que devuelve el servicio (mock que lanza excepción) (14ms)
-    √ con credenciales válidas redirige al admin según el rol (mock que resuelve) (22ms)
+    ✓ el estado del formulario cambia cuando el usuario escribe (5ms)
+    ✓ muestra errores de validación y no llama al servicio si el formulario es inválido (7ms)
+    ✓ el error de validación desaparece cuando se corrige el campo (6ms)
+    ✓ muestra el mensaje de error que devuelve el servicio (mock que rechaza la promesa) (11ms)
+    ✓ con credenciales válidas redirige al admin según el rol (mock que resuelve) (13ms)
+    ✓ login real contra la API: guarda el JWT y carga los datos del administrador (12ms)
 
   Registro de usuario
-    √ valida contraseñas distintas y términos no aceptados (18ms)
-    √ la lista de comunas depende de la región seleccionada (11ms)
-    √ crea la cuenta, inicia sesión y vuelve al inicio (48ms)
-    √ muestra error si el correo ya existe (36ms)
+    ✓ valida contraseñas distintas y términos no aceptados (13ms)
+    ✓ la lista de comunas depende de la región seleccionada (5ms)
+    ✓ crea la cuenta en la API, inicia sesión y vuelve al inicio (26ms)
+    ✓ muestra error si el correo ya existe (18ms)
 
   Vistas de contenido (blog, contacto, nosotros)
-    √ el blog lista todos los artículos y abre su detalle (12ms)
-    √ un artículo inexistente muestra un estado vacío (5ms)
-    √ el formulario de contacto valida y confirma el envío (19ms)
-    √ nosotros muestra misión y visión (8ms)
+    ✓ el blog lista todos los artículos y abre su detalle (5ms)
+    ✓ un artículo inexistente muestra un estado vacío (3ms)
+    ✓ el formulario de contacto valida y confirma el envío (9ms)
+    ✓ nosotros muestra misión y visión (3ms)
 
   Favoritos y Mi cuenta
-    √ marcar un favorito lo muestra en la vista de favoritos (42ms)
-    √ no permite agregar más unidades que el stock disponible (29ms)
-    √ Mi cuenta muestra el historial y guarda cambios del perfil (28ms)
-    √ Mi cuenta muestra error si el correo ya pertenece a otro usuario (24ms)
-    √ Mi cuenta exige sesión (10ms)
+    ✓ marcar un favorito lo muestra en la vista de favoritos (19ms)
+    ✓ no permite agregar más unidades que el stock disponible (13ms)
+    ✓ Mi cuenta muestra el historial y guarda cambios del perfil (19ms)
+    ✓ Mi cuenta muestra error si el correo ya pertenece a otro usuario (15ms)
+    ✓ Mi cuenta exige sesión (5ms)
 
   Catálogo (filtros y paginación)
-    √ pagina los productos y permite cambiar de página (40ms)
-    √ filtra por plataforma y limpia los filtros (54ms)
-    √ la vista de ofertas muestra solo productos con descuento (30ms)
-    √ la vista de categoría muestra solo los juegos de esa categoría (24ms)
+    ✓ pagina los productos y permite cambiar de página (20ms)
+    ✓ filtra por plataforma y limpia los filtros (25ms)
+    ✓ la vista de ofertas muestra solo productos con descuento (14ms)
+    ✓ la vista de categoría muestra solo los juegos de esa categoría (10ms)
 
   Carrito
-    √ suma, resta, aplica cupón y recalcula el total (40ms)
-    √ muestra error con un cupón inválido y vacía el carrito tras confirmar (36ms)
+    ✓ suma, resta, aplica cupón y recalcula el total (20ms)
+    ✓ muestra error con un cupón inválido y vacía el carrito tras confirmar (18ms)
 
-  Checkout por pasos (stepper + mock de la pasarela de pago)
-    √ empieza en el paso 1 y autocompleta los datos si hay sesión (33ms)
-    √ no avanza de paso si los campos del paso actual son inválidos (46ms)
-    √ avanza con datos válidos, vuelve atrás sin perder lo escrito y permite saltar a un paso completado (71ms)
-    √ aplica máscaras a la tarjeta y exige datos de pago válidos (57ms)
-    √ pago aprobado → vista de compra exitosa, carrito vacío y stock descontado (76ms)
-    √ pago rechazado → vista de error; reintentar abre directo el paso de pago con los datos guardados (70ms)
+  Checkout por pasos (stepper + API falsa con la pasarela simulada)
+    ✓ empieza en el paso 1 y autocompleta los datos si hay sesión (21ms)
+    ✓ no avanza de paso si los campos del paso actual son inválidos (22ms)
+    ✓ avanza con datos válidos, vuelve atrás sin perder lo escrito y permite saltar a un paso completado (37ms)
+    ✓ aplica máscaras a la tarjeta y exige datos de pago válidos (31ms)
+    ✓ pago aprobado → vista de compra exitosa, carrito vacío y stock descontado (48ms)
+    ✓ pago rechazado → vista de error; reintentar abre directo el paso de pago con los datos guardados (40ms)
 
-  authService
-    √ inicia sesión sin exponer la contraseña y sin importar mayúsculas en el correo (1ms)
-    √ rechaza credenciales incorrectas (0ms)
-    √ registra usuarios nuevos como clientes y bloquea correos duplicados (0ms)
-    √ logout limpia la sesión y currentUser refleja cambios del admin (1ms)
-    √ updateProfile valida que el correo no pertenezca a otro usuario (1ms)
+  authService (JWT contra la API)
+    ✓ inicia sesión: guarda access y refresh token, sin exponer la contraseña (0ms)
+    ✓ rechaza credenciales incorrectas con el mensaje de la API (2ms)
+    ✓ registra usuarios nuevos como clientes y bloquea correos duplicados (1ms)
+    ✓ logout revoca el refresh token en la API y limpia la sesión (1ms)
+    ✓ restore valida la sesión guardada con /auth/me y la borra si ya no es válida (1ms)
+    ✓ updateProfile actualiza la sesión y respeta la validación del servidor (1ms)
 
-  orderService (proceso de compra)
-    √ calcula subtotal, cupón y total (0ms)
-    √ construye las líneas con el precio en oferta y valida stock (2ms)
-    √ pago aprobado: registra la orden y descuenta stock (pasarela mockeada) (2ms)
-    √ pago rechazado: registra la orden como rechazada y NO descuenta stock (1ms)
-    √ reintento de pago reutiliza la misma orden (2ms)
-    √ la pasarela simulada rechaza la tarjeta de prueba (0ms)
+  apiClient (renovación automática del token)
+    ✓ ante un 401 renueva el access token con el refresh token y reintenta la petición (1ms)
+    ✓ si la renovación falla, cierra la sesión y avisa a la interfaz (1ms)
+    ✓ informa un error claro si no hay conexión con el servidor (1ms)
+
+  orderService (proceso de compra contra la API)
+    ✓ calcula subtotal, cupón y total para el resumen (0ms)
+    ✓ construye las líneas con el precio en oferta y valida stock antes de llamar a la API (1ms)
+    ✓ envía al backend solo id y cantidad (el precio lo calcula el servidor) (0ms)
+    ✓ pago aprobado: guarda la orden en caché y recarga el stock desde la API (1ms)
+    ✓ pago rechazado: la orden queda rechazada y el stock no cambia (0ms)
+    ✓ reintento de pago reutiliza la misma orden (1ms)
+    ✓ una orden de invitado se puede volver a consultar con su código guardado (1ms)
+    ✓ el administrador cambia el estado de una orden (1ms)
+    ✓ no permite pagar un carrito vacío (0ms)
 
   rawgService (API externa mockeada)
-    √ searchCover consulta RAWG y devuelve la primera portada (0ms)
-    √ searchCover lanza error si la API responde con error HTTP (1ms)
-    √ syncCovers actualiza solo los juegos sin imagen y cuenta los fallos (4ms)
+    ✓ searchCover consulta RAWG y devuelve la primera portada (0ms)
+    ✓ searchCover lanza error si la API responde con error HTTP (0ms)
+    ✓ syncCovers actualiza solo los juegos sin imagen y cuenta los fallos (2ms)
 
   Lógica del catálogo y formato
-    √ filtra por texto, plataforma y categoría (1ms)
-    √ ordena por precio final (con descuento) sin mutar el arreglo original (2ms)
-    √ pagina resultados y ajusta páginas fuera de rango (0ms)
-    √ calcula precio final, estado de stock y formato CLP (0ms)
+    ✓ filtra por texto, plataforma y categoría (0ms)
+    ✓ ordena por precio final (con descuento) sin mutar el arreglo original (0ms)
+    ✓ pagina resultados y ajusta páginas fuera de rango (1ms)
+    ✓ calcula precio final, estado de stock y formato CLP (0ms)
 
   Validadores (lógica de formularios)
-    √ acepta correos válidos y rechaza inválidos (0ms)
-    √ valida nombres solo con letras (2 a 50) (1ms)
-    √ exige contraseñas de 6 a 40 caracteres (0ms)
-    √ detecta tarjetas vencidas comparando con la fecha actual (0ms)
-    √ runValidators devuelve solo los campos con error (registro) (1ms)
-    √ valida productos: rango de precio, stock y categoría existente (0ms)
-    √ valida datos de tarjeta y URLs (1ms)
+    ✓ acepta correos válidos y rechaza inválidos (0ms)
+    ✓ valida nombres solo con letras (2 a 50) (0ms)
+    ✓ exige contraseñas de 6 a 40 caracteres (0ms)
+    ✓ detecta tarjetas vencidas comparando con la fecha actual (0ms)
+    ✓ runValidators devuelve solo los campos con error (registro) (0ms)
+    ✓ valida productos: rango de precio, stock y categoría existente (1ms)
+    ✓ valida datos de tarjeta y URLs (0ms)
 
-Chrome Headless 156.0.0.0 (Windows 10): Executed 135 of 135 SUCCESS (2.551 secs / 2.252 secs)
-02-11-2026, 10:55:57 p. m. - TOTAL: 135 SUCCESS
+Chrome Headless 158.0.0.0 (Linux 0.0.0): Executed 144 of 144 SUCCESS (1.684 secs / 1.5 secs)
+12/10/2026, 2:22:19 AM - TOTAL: 144 SUCCESS
 
-TOTAL: 135 SUCCESS
+TOTAL: 144 SUCCESS
 
 =============================== Coverage summary ===============================
-Statements   : 90.9% ( 1170/1287 )
-Branches     : 83.51% ( 785/940 )
-Functions    : 86.39% ( 438/507 )
-Lines        : 92.59% ( 976/1054 )
+Statements   : 89.68% ( 1252/1396 )
+Branches     : 82.69% ( 822/994 )
+Functions    : 85.89% ( 463/539 )
+Lines        : 91.24% ( 1052/1153 )
 ================================================================================
-02 11 2026 22:55:59.835:WARN [launcher]: ChromeHeadless was not killed in 2000 ms, sending SIGKILL.
