@@ -2,7 +2,7 @@
 
 Evaluación Final Transversal de **DSY1104 Desarrollo Fullstack II**. SPA en **React 18** + **Bootstrap 5** que consume la API REST del backend **Spring Boot** (`levelup-backend`): autenticación **JWT** con roles y renovación de token, sesión persistente al recargar y CRUD real contra base de datos. Pruebas unitarias con **Jasmine + Karma** (144 tests).
 
-> Backend: repositorio `levelup-backend` (Spring Boot 3 + JPA + Spring Security + Swagger). Documentación en `docs/` (ERS v3, Manual de usuario, APIs e Integración, Cobertura de testing).
+> Backend: [github.com/max-alexander/levelup-backend](https://github.com/max-alexander/levelup-backend) (Spring Boot 3 + JPA + Spring Security + Swagger). Documentación en `docs/` (ERS v3, Manual de usuario, APIs e Integración, Cobertura de testing).
 
 **Equipo:** Max Quijada · Bastián Muñoz · Andrés Camilo Cruz
 
