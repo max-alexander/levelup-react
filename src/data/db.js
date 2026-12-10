@@ -1,30 +1,14 @@
-// Fuente de datos simulada (equivalente a una base de datos) con operaciones CRUD.
-// Persiste en localStorage y notifica a los componentes suscritos cada vez que cambia,
-// de modo que la interfaz se actualiza en tiempo real (ver hooks/useCollection).
-import { SEED_CATEGORIES, SEED_GAMES, SEED_ORDERS, SEED_REVIEWS, SEED_USERS } from './seed';
+// Capa de datos del frontend conectada a la API REST (Spring Boot).
+// Cada colección guarda en memoria lo último que respondió la API (caché) para que los componentes
+// la lean de forma síncrona, y notifica a los suscriptores cuando cambia (ver hooks/useCollection).
+// Las operaciones de escritura (create/update/remove) llaman a la API y, si responde bien, actualizan la caché.
+import { apiClient } from '../services/apiClient';
 
-// Cambiar la versión fuerza a recargar los datos semilla en navegadores con datos antiguos.
-export const DB_VERSION = 'v3';
+export { storage, DB_VERSION } from './storage';
+
 const listeners = new Set();
-
-export const storage = {
-  read(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch {
-      return fallback;
-    }
-  },
-  write(key, value) {
-    localStorage.setItem(key, JSON.stringify(value));
-  },
-  remove(key) {
-    localStorage.removeItem(key);
-  }
-};
-
 const clone = value => JSON.parse(JSON.stringify(value));
+const sameId = (a, b) => String(a) === String(b);
 
 export function subscribe(listener) {
   listeners.add(listener);
@@ -35,77 +19,95 @@ function notify(name) {
   listeners.forEach(listener => listener(name));
 }
 
-export function createCollection(name, seed) {
-  const key = `lv_${name}_${DB_VERSION}`;
+export function createCollection(name, endpoint) {
+  let items = [];
 
-  const load = () => storage.read(key, null) ?? clone(seed);
-  const save = items => {
-    storage.write(key, items);
-    notify(name);
-    return items;
-  };
-  const nextId = items => items.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
-
-  return {
+  const collection = {
     name,
-    key,
-    /** Leer: todos los registros (copia, para no mutar el "almacenamiento"). */
+    endpoint,
+    /** Leer: todos los registros (copia, para no mutar la caché). */
     getAll() {
-      return clone(load());
+      return clone(items);
     },
     /** Leer: un registro por id. */
     getById(id) {
-      return this.getAll().find(item => String(item.id) === String(id)) ?? null;
+      return clone(items.find(item => sameId(item.id, id)) ?? null);
     },
     /** Leer: registros que cumplen un predicado. */
     find(predicate) {
       return this.getAll().filter(predicate);
     },
-    /** Crear: asigna id autoincremental si no viene uno. */
-    create(data) {
-      const items = load();
-      const record = { ...clone(data), id: data.id ?? nextId(items) };
-      if (items.some(item => String(item.id) === String(record.id))) {
-        throw new Error(`Ya existe un registro con id ${record.id} en ${name}`);
-      }
-      save([...items, record]);
-      return clone(record);
+    /** Reemplaza la caché (datos recién leídos de la API). */
+    set(list) {
+      items = clone(list ?? []);
+      notify(name);
     },
-    /** Actualizar: mezcla los cambios con el registro existente. */
-    update(id, changes) {
-      const items = load();
-      const index = items.findIndex(item => String(item.id) === String(id));
-      if (index < 0) throw new Error(`No existe el registro ${id} en ${name}`);
-      items[index] = { ...items[index], ...clone(changes), id: items[index].id };
-      save(items);
-      return clone(items[index]);
+    /** GET a la API y actualiza la caché. */
+    async load(path = endpoint) {
+      const list = await apiClient.get(path);
+      collection.set(list);
+      return list;
     },
-    /** Eliminar: devuelve true si se eliminó. */
-    remove(id) {
-      const items = load();
-      const filtered = items.filter(item => String(item.id) !== String(id));
-      if (filtered.length === items.length) return false;
-      save(filtered);
+    /** POST: crea en la API y agrega el registro devuelto (con su id real) a la caché. */
+    async create(data) {
+      const record = await apiClient.post(endpoint, data);
+      collection.upsertLocal(record);
+      return record;
+    },
+    /** PUT: envía el registro completo con los cambios aplicados. */
+    async update(id, changes) {
+      const current = items.find(item => sameId(item.id, id)) ?? {};
+      const record = await apiClient.put(`${endpoint}/${id}`, { ...current, ...changes, id: current.id ?? id });
+      collection.upsertLocal(record);
+      return record;
+    },
+    /** DELETE: elimina en la API y luego en la caché. */
+    async remove(id) {
+      await apiClient.delete(`${endpoint}/${id}`);
+      collection.removeLocal(id);
       return true;
     },
-    /** Reemplaza la colección completa (usado por la sincronización con RAWG). */
-    replaceAll(items) {
-      save(clone(items));
+    upsertLocal(record) {
+      const exists = items.some(item => sameId(item.id, record.id));
+      items = exists ? items.map(item => (sameId(item.id, record.id) ? clone(record) : item)) : [...items, clone(record)];
+      notify(name);
+    },
+    removeLocal(id) {
+      items = items.filter(item => !sameId(item.id, id));
+      notify(name);
     },
     reset() {
-      storage.remove(key);
+      items = [];
       notify(name);
     }
   };
+  return collection;
 }
 
 export const db = {
-  games: createCollection('games', SEED_GAMES),
-  categories: createCollection('categories', SEED_CATEGORIES),
-  users: createCollection('users', SEED_USERS),
-  orders: createCollection('orders', SEED_ORDERS),
-  reviews: createCollection('reviews', SEED_REVIEWS)
+  games: createCollection('games', '/games'),
+  categories: createCollection('categories', '/categories'),
+  users: createCollection('users', '/users'),
+  orders: createCollection('orders', '/orders'),
+  reviews: createCollection('reviews', '/reviews')
 };
+
+/**
+ * Carga los datos que necesita la interfaz según el rol:
+ * - todos: productos, categorías y reseñas (endpoints públicos);
+ * - cliente: solo sus órdenes (/orders/mine);
+ * - admin: además usuarios y todas las órdenes.
+ */
+export async function loadData(user = null) {
+  const tasks = [db.games.load(), db.categories.load(), db.reviews.load()];
+  if (user?.role === 'admin') {
+    tasks.push(db.users.load(), db.orders.load());
+  } else {
+    db.users.set(user ? [user] : []);
+    tasks.push(user ? db.orders.load('/orders/mine') : Promise.resolve(db.orders.set([])));
+  }
+  await Promise.all(tasks);
+}
 
 export function resetDatabase() {
   Object.values(db).forEach(collection => collection.reset());

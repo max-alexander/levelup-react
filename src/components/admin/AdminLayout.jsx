@@ -44,7 +44,7 @@ export default function AdminLayout() {
             <Link className="btn btn-soft flex-grow-1" to="/"><i className="fa-solid fa-store me-2" />Tienda</Link>
             <ThemeToggle className="btn btn-soft" />
           </div>
-          <button type="button" className="btn btn-outline-danger" onClick={() => { logout(); navigate('/'); }}>
+          <button type="button" className="btn btn-outline-danger" onClick={() => { navigate('/'); logout(); }}>
             <i className="fa-solid fa-arrow-right-from-bracket me-2" />Cerrar sesión
           </button>
         </div>

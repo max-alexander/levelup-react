@@ -6,6 +6,8 @@ import OrderSummary from '../../components/store/OrderSummary';
 import { StatusBadge } from '../../components/store/OrderHistory';
 import { useCollection } from '../../hooks/useCollection';
 import { db } from '../../data/db';
+import { orderService } from '../../services/orderService';
+import { useToast } from '../../context/ToastContext';
 import { formatDate, formatMoney } from '../../utils/format';
 
 export function OrderList() {
@@ -20,6 +22,9 @@ export function OrderList() {
           <option value="all">Todos los estados</option>
           <option value="pagada">Pagadas</option>
           <option value="rechazada">Rechazadas</option>
+          <option value="enviada">Enviadas</option>
+          <option value="entregada">Entregadas</option>
+          <option value="cancelada">Canceladas</option>
         </select>
       </PageHeader>
       <div className="surface-card">
@@ -46,9 +51,27 @@ export function OrderList() {
   );
 }
 
+export const ORDER_STATUSES = ['pendiente', 'pagada', 'rechazada', 'enviada', 'entregada', 'cancelada'];
+
 export function OrderDetail() {
   const { id } = useParams();
+  const { notify } = useToast();
   const order = useCollection(db.orders).find(item => String(item.id) === id);
+  const [saving, setSaving] = useState(false);
+
+  // PATCH /orders/{id}/status: el admin actualiza el estado del despacho.
+  const changeStatus = async status => {
+    setSaving(true);
+    try {
+      await orderService.updateStatus(order.id, status);
+      notify('Estado actualizado', `Orden ${order.code}: ${status}`, 'success');
+    } catch (err) {
+      notify('No se pudo actualizar', err.message, 'danger');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   if (!order) return <EmptyState icon="fa-receipt" title="Orden no encontrada"><Link className="btn btn-primary" to="/admin/ordenes">Volver</Link></EmptyState>;
   return (
     <>
@@ -57,7 +80,15 @@ export function OrderDetail() {
         <button type="button" className="btn btn-danger" onClick={() => window.print()}><i className="fa-solid fa-print me-2" />Imprimir</button>
       </PageHeader>
       <div className="surface-card">
-        <div className="mb-3"><StatusBadge status={order.status} /> {order.authorization && <small className="text-secondary ms-2">Autorización {order.authorization}</small>}</div>
+        <div className="mb-3 d-flex flex-wrap align-items-center gap-2">
+          <StatusBadge status={order.status} /> {order.authorization && <small className="text-secondary">Autorización {order.authorization}</small>}
+          <label className="ms-auto d-flex align-items-center gap-2 small d-print-none">
+            Cambiar estado
+            <select className="form-select form-select-sm w-auto" aria-label="Cambiar estado" value={order.status} disabled={saving} onChange={event => changeStatus(event.target.value)}>
+              {ORDER_STATUSES.map(status => <option key={status} value={status}>{status}</option>)}
+            </select>
+          </label>
+        </div>
         <OrderSummary order={order} totalLabel={order.status === 'pagada' ? 'Total pagado' : 'Total (no pagado)'} />
       </div>
     </>

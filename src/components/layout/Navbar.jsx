@@ -26,10 +26,10 @@ export default function Navbar() {
   };
   const toggleMenu = name => setMenu(current => (current === name ? null : name));
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
     close();
     navigate('/');
+    await logout();
   };
 
   const linkClass = ({ isActive }) => `nav-link${isActive ? ' active' : ''}`;

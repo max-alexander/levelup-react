@@ -1,7 +1,8 @@
 import { screen, fireEvent, waitFor } from '@testing-library/react';
-import { renderAdmin, fill, currentPath } from '../../test/helpers';
+import { renderAdmin, fill, currentPath, until } from '../../test/helpers';
 import { db } from '../../data/db';
 import { rawgService } from '../../services/rawgService';
+import * as fakeApi from '../../test/fakeApi';
 
 describe('Admin · Productos', () => {
   it('lista los productos y filtra por búsqueda', async () => {
@@ -24,8 +25,11 @@ describe('Admin · Productos', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Guardar producto' }));
 
     expect(create).toHaveBeenCalledWith(jasmine.objectContaining({ title: 'Hades', price: 19990, stock: 12 }));
-    expect(currentPath(screen)).toBe(`/admin/productos/${create.calls.mostRecent().returnValue.id}`);
+    const created = await create.calls.mostRecent().returnValue;
+    await until(() => currentPath(screen) === `/admin/productos/${created.id}`);
     expect(screen.getByRole('heading', { name: 'Hades' })).toBeTruthy();
+    expect(currentPath(screen)).toBe(`/admin/productos/${created.id}`);
+    expect(fakeApi.getState().games.some(game => game.id === created.id)).toBeTrue(); // quedó guardado en el servidor
   });
 
   it('no guarda si hay errores de validación', async () => {
@@ -53,14 +57,17 @@ describe('Admin · Productos', () => {
     expect(container.querySelector('[name="title"]').value).toBe('Gears 5');
     fill(container, 'stock', '40');
     fireEvent.click(screen.getByRole('button', { name: 'Guardar producto' }));
-    expect(db.games.getById(9).stock).toBe(40);
+    await until(() => currentPath(screen) === '/admin/productos/9');
     expect(currentPath(screen)).toBe('/admin/productos/9');
+    expect(db.games.getById(9).stock).toBe(40);
+    expect(fakeApi.requests.at(-1)).toEqual(jasmine.objectContaining({ method: 'PUT', path: '/games/9' }));
   });
 
   it('elimina un producto tras confirmar (CRUD: eliminar)', async () => {
     await renderAdmin('/admin/productos');
     fireEvent.click(screen.getByLabelText('Eliminar Celeste'));
     fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
+    await until(() => db.games.getById(16) === null);
     expect(db.games.getById(16)).toBeNull();
     expect(document.querySelector('tbody').textContent).not.toContain('Celeste');
   });
@@ -83,6 +90,8 @@ describe('Admin · Categorías, usuarios y órdenes', () => {
     const { container } = await renderAdmin('/admin/categorias/3/editar');
     fill(container, 'name', 'Rol');
     fireEvent.click(screen.getByRole('button', { name: 'Guardar categoría' }));
+    await until(() => currentPath(screen) === '/admin/categorias');
+    expect(currentPath(screen)).toBe('/admin/categorias');
     expect(rpgCount).toBeGreaterThan(0);
     expect(db.games.find(game => game.category === 'Rol').length).toBe(rpgCount);
     expect(db.games.find(game => game.category === 'RPG').length).toBe(0);
@@ -95,7 +104,7 @@ describe('Admin · Categorías, usuarios y órdenes', () => {
     fill(container, 'email', 'pedro@mail.cl');
     fill(container, 'password', '123456');
     fireEvent.click(screen.getByRole('button', { name: 'Guardar usuario' }));
-    expect(screen.getByRole('heading', { name: 'Pedro Soto' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Pedro Soto' })).toBeTruthy();
     expect(screen.getByText('Aún no hay compras registradas.')).toBeTruthy();
   });
 
@@ -114,6 +123,14 @@ describe('Admin · Categorías, usuarios y órdenes', () => {
     expect(screen.getByRole('heading', { name: /Boleta LV-/ })).toBeTruthy();
   });
 
+  it('cambia el estado de una orden desde la boleta (PATCH a la API)', async () => {
+    await renderAdmin('/admin/ordenes/1');
+    fireEvent.change(screen.getByLabelText('Cambiar estado'), { target: { value: 'enviada' } });
+    await until(() => db.orders.getById(1).status === 'enviada');
+    expect(fakeApi.getState().orders.find(order => order.id === 1).status).toBe('enviada');
+    expect(await screen.findByText('Estado actualizado')).toBeTruthy();
+  });
+
   it('reportes calculan las ventas pagadas', async () => {
     await renderAdmin('/admin/reportes');
     expect(screen.getByText('Ventas por plataforma')).toBeTruthy();
@@ -123,11 +140,12 @@ describe('Admin · Categorías, usuarios y órdenes', () => {
 
 describe('Admin · Dashboard (sincronización RAWG mockeada)', () => {
   // Productos creados sin portada (los datos semilla ya traen imagen local).
-  beforeEach(() => [1, 2].forEach(id => db.games.update(id, { image: '' })));
+  const setImage = (id, image) => { fakeApi.getState().games.find(game => game.id === id).image = image; };
+  beforeEach(() => [1, 2].forEach(id => setImage(id, '')));
 
   it('con todas las portadas presentes el botón queda deshabilitado', async () => {
-    db.games.update(1, { image: '/assets/games/1.jpg' });
-    db.games.update(2, { image: '/assets/games/2.jpg' });
+    setImage(1, '/assets/games/1.jpg');
+    setImage(2, '/assets/games/2.jpg');
     await renderAdmin('/admin');
     expect(screen.getByRole('button', { name: /Portadas al día/ }).disabled).toBeTrue();
   });
@@ -145,6 +163,6 @@ describe('Admin · Dashboard (sincronización RAWG mockeada)', () => {
     spyOn(rawgService, 'syncCovers').and.returnValue(Promise.reject(new Error('offline')));
     await renderAdmin('/admin');
     fireEvent.click(screen.getByRole('button', { name: /Sincronizar/ }));
-    await waitFor(() => expect(screen.getByText('No se pudo sincronizar')).toBeTruthy());
+    expect(await screen.findByText('No se pudo sincronizar')).toBeTruthy();
   });
 });

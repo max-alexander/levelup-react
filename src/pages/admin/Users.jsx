@@ -23,9 +23,13 @@ export function UserList() {
   const { notify } = useToast();
   const [toDelete, setToDelete] = useState(null);
 
-  const confirmDelete = () => {
-    db.users.remove(toDelete.id);
-    notify('Usuario eliminado', toDelete.email, 'info');
+  const confirmDelete = async () => {
+    try {
+      await db.users.remove(toDelete.id);
+      notify('Usuario eliminado', toDelete.email, 'info');
+    } catch (err) {
+      notify('No se pudo eliminar', err.message, 'danger');
+    }
     setToDelete(null);
   };
 
@@ -112,7 +116,7 @@ export function UserForm() {
 
   if (id && !existing) return <AlertMessage message="El usuario no existe." />;
 
-  const handleSubmit = event => {
+  const handleSubmit = async event => {
     event.preventDefault();
     setError('');
     if (!validate()) return;
@@ -125,9 +129,13 @@ export function UserForm() {
       name: sanitizeText(values.name), lastName: sanitizeText(values.lastName), email, password: values.password, role: values.role,
       address: { street: sanitizeText(values.street), apartment: values.apartment, region: values.region, comuna: values.comuna, notes: values.notes }
     };
-    const saved = existing ? db.users.update(existing.id, data) : db.users.create(data);
-    notify('Usuario guardado', saved.email, 'success');
-    navigate(`/admin/usuarios/${saved.id}`);
+    try {
+      const saved = existing ? await db.users.update(existing.id, data) : await db.users.create(data);
+      notify('Usuario guardado', saved.email, 'success');
+      navigate(`/admin/usuarios/${saved.id}`);
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (

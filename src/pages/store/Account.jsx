@@ -19,12 +19,12 @@ export default function Account({ admin = false }) {
   const { values, errors, handleChange, validate } = useForm({ name: user.name, lastName: user.lastName, email: user.email, street: '', apartment: '', region: '', comuna: '', notes: '', ...user.address }, profileRules);
   const [message, setMessage] = useState(null);
 
-  const handleSubmit = event => {
+  const handleSubmit = async event => {
     event.preventDefault();
     if (!validate()) return;
     try {
       const { name, lastName, email, street, apartment, region, comuna, notes } = values;
-      updateProfile({ name: name.trim(), lastName: lastName.trim(), email, address: { street: street.trim(), apartment, region, comuna, notes } });
+      await updateProfile({ name: name.trim(), lastName: lastName.trim(), email, address: { street: street.trim(), apartment, region, comuna, notes } });
       setMessage({ type: 'success', text: 'Tus cambios fueron guardados.' });
     } catch (err) {
       setMessage({ type: 'danger', text: err.message });

@@ -13,12 +13,12 @@ export default function Login() {
   const { values, errors, handleChange, validate } = useForm({ email: '', password: '' }, loginRules);
   const [error, setError] = useState('');
 
-  const handleSubmit = event => {
+  const handleSubmit = async event => {
     event.preventDefault();
     setError('');
     if (!validate()) return;
     try {
-      const user = login(values.email, values.password);
+      const user = await login(values.email, values.password);
       navigate(location.state?.from ?? (user.role === 'admin' ? '/admin' : '/'), { replace: true });
     } catch (err) {
       setError(err.message);

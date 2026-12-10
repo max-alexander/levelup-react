@@ -1,5 +1,6 @@
 import { rawgService, RAWG_API_URL } from './rawgService';
 import { db } from '../data/db';
+import { loginAs } from '../test/helpers';
 
 /** Crea un mock de Response de fetch. */
 const response = (body, ok = true, status = 200) => Promise.resolve({ ok, status, json: () => Promise.resolve(body) });
@@ -20,9 +21,10 @@ describe('rawgService (API externa mockeada)', () => {
   });
 
   it('syncCovers actualiza solo los juegos sin imagen y cuenta los fallos', async () => {
-    // Simula 5 productos creados sin portada; el resto conserva su imagen.
-    [2, 3, 4, 5, 6].forEach(id => db.games.update(id, { image: '' }));
-    db.games.update(1, { image: 'https://ya-tiene.jpg' });
+    // Simula 5 productos creados sin portada; el resto conserva su imagen. Las actualizaciones van a la API (admin).
+    loginAs('admin');
+    [2, 3, 4, 5, 6].forEach(id => db.games.upsertLocal({ ...db.games.getById(id), image: '' }));
+    db.games.upsertLocal({ ...db.games.getById(1), image: 'https://ya-tiene.jpg' });
     const pending = db.games.getAll().filter(game => !game.image).length;
     expect(pending).toBe(5);
     let call = 0;

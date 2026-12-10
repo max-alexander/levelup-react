@@ -90,7 +90,7 @@ export default function Checkout() {
     if (validateFields(CHECKOUT_STEPS[step].fields)) setStep(current => current + 1);
   };
 
-  const pay = () => {
+  const pay = async () => {
     setError('');
     if (!validate()) {
       // Si un dato de un paso anterior quedó inválido, se vuelve a ese paso.
@@ -100,10 +100,9 @@ export default function Checkout() {
       return;
     }
     try {
-      const order = orderService.checkout({
+      const order = await orderService.checkout({
         cart: cart.lines,
         coupon: cart.coupon,
-        userId: user?.id ?? null,
         retryOrderId: retryOrder?.id ?? null,
         customer: { name: values.name.trim(), lastName: values.lastName.trim(), email: values.email.trim().toLowerCase() },
         address: { street: values.street.trim(), apartment: values.apartment.trim(), region: values.region, comuna: values.comuna, notes: values.notes.trim() },

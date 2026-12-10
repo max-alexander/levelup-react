@@ -20,9 +20,13 @@ export function CategoryList() {
   const [toDelete, setToDelete] = useState(null);
   const countOf = name => games.filter(game => game.category === name).length;
 
-  const confirmDelete = () => {
-    db.categories.remove(toDelete.id);
-    notify('Categoría eliminada', toDelete.name, 'info');
+  const confirmDelete = async () => {
+    try {
+      await db.categories.remove(toDelete.id);
+      notify('Categoría eliminada', toDelete.name, 'info');
+    } catch (err) {
+      notify('No se pudo eliminar', err.message, 'danger');
+    }
     setToDelete(null);
   };
 
@@ -69,7 +73,7 @@ export function CategoryForm() {
   const { values, errors, handleChange, validate } = useForm(existing ?? { name: '', description: '', icon: 'fa-tag' }, categoryRules);
   const [error, setError] = useState('');
 
-  const handleSubmit = event => {
+  const handleSubmit = async event => {
     event.preventDefault();
     setError('');
     if (!validate()) return;
@@ -79,17 +83,19 @@ export function CategoryForm() {
       return;
     }
     const data = { name, description: sanitizeText(values.description), icon: values.icon };
-    if (existing) {
-      db.categories.update(existing.id, data);
-      // Al renombrar, los productos asociados se actualizan.
-      if (existing.name !== name) {
-        db.games.getAll().filter(game => game.category === existing.name).forEach(game => db.games.update(game.id, { category: name }));
+    try {
+      if (existing) {
+        await db.categories.update(existing.id, data);
+        // Los productos guardan la categoría por id en la BD: al renombrar basta con recargarlos.
+        if (existing.name !== name) await db.games.load();
+      } else {
+        await db.categories.create(data);
       }
-    } else {
-      db.categories.create(data);
+      notify('Categoría guardada', name, 'success');
+      navigate('/admin/categorias');
+    } catch (err) {
+      setError(err.message);
     }
-    notify('Categoría guardada', name, 'success');
-    navigate('/admin/categorias');
   };
 
   if (id && !existing) return <AlertMessage message="La categoría no existe." />;

@@ -17,12 +17,12 @@ export default function Register() {
   const { values, errors, handleChange, validate } = useForm(INITIAL, registerRules);
   const [error, setError] = useState('');
 
-  const handleSubmit = event => {
+  const handleSubmit = async event => {
     event.preventDefault();
     setError('');
     if (!validate()) return;
     try {
-      const user = register(values);
+      const user = await register(values);
       notify('Cuenta creada', `Bienvenido, ${user.name}.`, 'success');
       navigate('/');
     } catch (err) {

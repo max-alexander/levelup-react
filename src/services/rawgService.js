@@ -21,14 +21,14 @@ export const rawgService = {
     const results = await Promise.allSettled(pending.map(game => this.searchCover(game.title, fetchFn)));
     let updated = 0;
     let failed = 0;
-    results.forEach((result, index) => {
+    for (const [index, result] of results.entries()) {
       if (result.status === 'fulfilled' && result.value) {
-        db.games.update(pending[index].id, { image: result.value, source: 'rawg' });
+        await db.games.update(pending[index].id, { image: result.value, source: 'rawg' });
         updated++;
       } else {
         failed++;
       }
-    });
+    }
     return { updated, failed, total: pending.length };
   }
 };

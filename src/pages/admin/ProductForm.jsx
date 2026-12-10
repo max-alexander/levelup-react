@@ -31,7 +31,7 @@ export default function ProductForm() {
     return <AlertMessage message="El producto no existe." />;
   }
 
-  const handleSubmit = event => {
+  const handleSubmit = async event => {
     event.preventDefault();
     setError('');
     if (!validate()) return;
@@ -46,9 +46,13 @@ export default function ProductForm() {
       price: Number(values.price), stock: Number(values.stock), discount: Number(values.discount || 0), rating: Number(values.rating),
       image: values.image.trim(), description: sanitizeText(values.description), featured: Boolean(values.featured)
     };
-    const saved = existing ? db.games.update(existing.id, data) : db.games.create({ ...data, source: 'manual' });
-    notify(existing ? 'Producto actualizado' : 'Producto creado', saved.title, 'success');
-    navigate(`/admin/productos/${saved.id}`);
+    try {
+      const saved = existing ? await db.games.update(existing.id, data) : await db.games.create({ ...data, source: 'manual' });
+      notify(existing ? 'Producto actualizado' : 'Producto creado', saved.title, 'success');
+      navigate(`/admin/productos/${saved.id}`);
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (

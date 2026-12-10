@@ -1,8 +1,18 @@
 import { Link } from 'react-router-dom';
 import { formatDate, formatMoney } from '../../utils/format';
 
+const STATUS_STYLE = {
+  pendiente: ['text-bg-secondary', 'Pendiente'],
+  pagada: ['text-bg-success', 'Pagada'],
+  rechazada: ['text-bg-danger', 'Rechazada'],
+  enviada: ['text-bg-info', 'Enviada'],
+  entregada: ['text-bg-primary', 'Entregada'],
+  cancelada: ['text-bg-dark', 'Cancelada']
+};
+
 export function StatusBadge({ status }) {
-  return <span className={`badge ${status === 'pagada' ? 'text-bg-success' : 'text-bg-danger'}`}>{status === 'pagada' ? 'Pagada' : 'Rechazada'}</span>;
+  const [style, label] = STATUS_STYLE[status] ?? STATUS_STYLE.rechazada;
+  return <span className={`badge ${style}`}>{label}</span>;
 }
 
 /** Historial de compras. linkTo(order) permite enlazar a la boleta (admin) o no (cliente). */

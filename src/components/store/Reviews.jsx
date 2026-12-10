@@ -65,12 +65,12 @@ export function ReviewForm({ onSubmit }) {
   const [comment, setComment] = useState('');
   const [errors, setErrors] = useState({});
 
-  const handleSubmit = event => {
+  const handleSubmit = async event => {
     event.preventDefault();
     const found = validateReview({ rating, comment });
     setErrors(found);
     if (Object.keys(found).length) return;
-    const ok = onSubmit({ rating, comment });
+    const ok = await onSubmit({ rating, comment });
     if (ok !== false) {
       setRating(0);
       setComment('');
@@ -104,10 +104,10 @@ export default function ProductReviews({ gameId }) {
   const summary = summarizeReviews(reviews);
   const alreadyReviewed = user && reviews.some(review => review.userId === user.id);
 
-  const handleSubmit = data => {
+  const handleSubmit = async data => {
     setError('');
     try {
-      reviewService.add({ gameId, user, ...data });
+      await reviewService.add({ gameId, user, ...data });
       notify('Reseña publicada', '¡Gracias por tu opinión!', 'success');
       return true;
     } catch (err) {

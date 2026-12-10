@@ -56,9 +56,13 @@ export function ProductList() {
   const [query, setQuery] = useState('');
   const [toDelete, setToDelete] = useState(null);
 
-  const confirmDelete = () => {
-    db.games.remove(toDelete.id);
-    notify('Producto eliminado', toDelete.title, 'info');
+  const confirmDelete = async () => {
+    try {
+      await db.games.remove(toDelete.id);
+      notify('Producto eliminado', toDelete.title, 'info');
+    } catch (err) {
+      notify('No se pudo eliminar', err.message, 'danger');
+    }
     setToDelete(null);
   };
 

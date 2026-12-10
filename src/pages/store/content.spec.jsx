@@ -1,5 +1,6 @@
 import { screen, fireEvent, within } from '@testing-library/react';
 import { renderApp, fill, currentPath } from '../../test/helpers';
+import * as fakeApi from '../../test/fakeApi';
 import { db } from '../../data/db';
 import { BLOG_POSTS } from '../../data/seed';
 
@@ -57,20 +58,21 @@ describe('Favoritos y Mi cuenta', () => {
     expect(within(detail).getByRole('button', { name: /Sin stock disponible/ }).disabled).toBeTrue();
   });
 
-  it('Mi cuenta muestra el historial y guarda cambios del perfil', () => {
+  it('Mi cuenta muestra el historial y guarda cambios del perfil', async () => {
     const { container } = renderApp('/mi-cuenta', { as: 'user' });
     expect(screen.getByText('Orden LV-20261001')).toBeTruthy();
     fill(container, 'name', 'Carla');
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
-    expect(screen.getByRole('alert').textContent).toContain('Tus cambios fueron guardados.');
-    expect(db.users.getById(2).name).toBe('Carla');
+    expect((await screen.findByRole('alert')).textContent).toContain('Tus cambios fueron guardados.');
+    expect(fakeApi.findUser('user@game.com').name).toBe('Carla');
+    expect(JSON.parse(localStorage.getItem('lv_session')).user.name).toBe('Carla');
   });
 
-  it('Mi cuenta muestra error si el correo ya pertenece a otro usuario', () => {
+  it('Mi cuenta muestra error si el correo ya pertenece a otro usuario', async () => {
     const { container } = renderApp('/mi-cuenta', { as: 'user' });
     fill(container, 'email', 'admin@game.com');
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
-    expect(screen.getByRole('alert').textContent).toContain('ya está registrado');
+    expect((await screen.findByRole('alert')).textContent).toContain('ya está registrado');
   });
 
   it('Mi cuenta exige sesión', () => {

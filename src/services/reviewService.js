@@ -1,4 +1,4 @@
-// Reseñas de clientes: validación, resumen (promedio y distribución) y CRUD sobre db.reviews.
+// Reseñas de clientes: validación, resumen (promedio y distribución) y llamadas a la API (/reviews).
 import { db } from '../data/db';
 import { sanitizeText } from '../utils/format';
 
@@ -35,15 +35,13 @@ export const reviewService = {
     return db.reviews.getAll().some(r => r.gameId === gameId && r.userId === userId);
   },
 
-  add({ gameId, user, rating, comment }) {
+  /** Valida en el cliente (respuesta inmediata) y publica en la API, que vuelve a validar. */
+  async add({ gameId, user, rating, comment }) {
     if (!user) throw new Error('Debes iniciar sesión para publicar una reseña.');
     const errors = validateReview({ rating, comment });
     if (Object.keys(errors).length) throw new Error(Object.values(errors)[0]);
     if (this.hasReviewed(gameId, user.id)) throw new Error('Ya publicaste una reseña para este juego.');
-    return db.reviews.create({
-      gameId, userId: user.id, userName: displayName(user),
-      rating: Number(rating), comment: sanitizeText(comment), date: new Date().toISOString()
-    });
+    return db.reviews.create({ gameId, rating: Number(rating), comment: sanitizeText(comment) });
   },
 
   remove(id) {

@@ -1,4 +1,5 @@
-// Datos iniciales de la "base de datos" simulada.
+// Datos de referencia del frontend (plataformas y blog) y datos semilla.
+// Los SEED_* son los mismos que carga el backend en su BD; en el frontend solo los usa el servidor falso de las pruebas.
 // Las portadas están incluidas en public/assets/games/{id}.jpg (no requieren internet).
 // Los productos creados sin imagen desde el admin muestran un placeholder por plataforma.
 

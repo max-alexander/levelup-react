@@ -1,6 +1,7 @@
 import { screen, fireEvent, within } from '@testing-library/react';
-import { renderApp, fill, currentPath } from '../../test/helpers';
-import { paymentGateway } from '../../services/orderService';
+import { renderApp, fill, currentPath, until } from '../../test/helpers';
+import { apiClient } from '../../services/apiClient';
+import { DECLINED_CARD } from '../../services/orderService';
 import { db } from '../../data/db';
 import { PAGE_SIZE } from './Catalog';
 
@@ -67,7 +68,7 @@ describe('Carrito', () => {
   });
 });
 
-describe('Checkout por pasos (stepper + mock de la pasarela de pago)', () => {
+describe('Checkout por pasos (stepper + API falsa con la pasarela simulada)', () => {
   const form = () => document.querySelector('form.checkout-card');
   const goToCheckout = (as, times = 1) => {
     renderApp('/productos/1', as ? { as } : undefined);
@@ -77,9 +78,9 @@ describe('Checkout por pasos (stepper + mock de la pasarela de pago)', () => {
   };
   const continuar = () => fireEvent.click(screen.getByRole('button', { name: /Continuar/ }));
   const currentStep = () => document.querySelector('[aria-current="step"]').textContent;
-  const fillPayment = () => {
+  const fillPayment = (card = '4111111111111111') => {
     fill(form(), 'cardName', 'Usuario Cliente');
-    fill(form(), 'cardNumber', '4111111111111111');
+    fill(form(), 'cardNumber', card);
     fill(form(), 'cardExpiry', '1230');
     fill(form(), 'cardCvv', '123');
   };
@@ -134,32 +135,32 @@ describe('Checkout por pasos (stepper + mock de la pasarela de pago)', () => {
     expect(screen.getByText('Ingresa el nombre del titular.')).toBeTruthy();
   });
 
-  it('pago aprobado → vista de compra exitosa, carrito vacío y stock descontado', () => {
-    const charge = spyOn(paymentGateway, 'charge').and.returnValue({ approved: true, authorization: 'AUT-123' });
+  it('pago aprobado → vista de compra exitosa, carrito vacío y stock descontado', async () => {
+    const post = spyOn(apiClient, 'post').and.callThrough();
     goToCheckout('user', 2);
     continuar();
     continuar();
     fillPayment();
     fireEvent.click(screen.getByRole('button', { name: /Pagar ahora/ }));
 
-    expect(charge).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText(/Se ha realizado la compra/)).toBeTruthy();
+    expect(post).toHaveBeenCalledOnceWith('/orders/checkout', jasmine.objectContaining({ cart: [{ id: 1, quantity: 2 }] }));
     expect(currentPath(screen)).toMatch(/^\/compra\/exitosa\/\d+$/);
     expect(screen.getByText(/Se ha realizado la compra/)).toBeTruthy();
     expect(screen.getByTestId('cart-count').textContent).toBe('0');
     expect(db.games.getById(1).stock).toBe(12);
   });
 
-  it('pago rechazado → vista de error; reintentar abre directo el paso de pago con los datos guardados', () => {
-    spyOn(paymentGateway, 'charge').and.returnValue({ approved: false, message: 'Fondos insuficientes.' });
+  it('pago rechazado → vista de error; reintentar abre directo el paso de pago con los datos guardados', async () => {
     goToCheckout('user');
     continuar();
     continuar();
-    fillPayment();
+    fillPayment(DECLINED_CARD);
     fireEvent.click(screen.getByRole('button', { name: /Pagar ahora/ }));
 
+    expect(await screen.findByText(/No se pudo realizar el pago/)).toBeTruthy();
     expect(currentPath(screen)).toMatch(/^\/compra\/error\/\d+$/);
-    expect(screen.getByText(/No se pudo realizar el pago/)).toBeTruthy();
-    expect(screen.getByText(/Fondos insuficientes/)).toBeTruthy();
+    expect(screen.getByText(/rechazada por el emisor/)).toBeTruthy();
     expect(screen.getByTestId('cart-count').textContent).toBe('1');
     expect(db.games.getById(1).stock).toBe(14);
 

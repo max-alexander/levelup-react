@@ -1,8 +1,8 @@
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import StarRatingInput from './StarRatingInput';
 import { ReviewForm, ReviewList, ReviewSummary } from './Reviews';
 import { reviewService, summarizeReviews, validateReview, displayName } from '../../services/reviewService';
-import { renderApp, renderAdmin } from '../../test/helpers';
+import { renderApp, renderAdmin, loginAs, until } from '../../test/helpers';
 import { db } from '../../data/db';
 import { SEED_REVIEWS } from '../../data/seed';
 
@@ -20,11 +20,13 @@ describe('reviewService (lógica de reseñas)', () => {
     expect(validateReview({ rating: 4, comment: 'Un comentario válido y suficientemente largo.' })).toEqual({});
   });
 
-  it('agrega una reseña, muestra el nombre abreviado e impide reseñar dos veces el mismo juego', () => {
-    const review = reviewService.add({ gameId: 2, user, rating: 4, comment: '  Muy buen juego,   lo recomiendo.  ' });
+  it('agrega una reseña en la API, muestra el nombre abreviado e impide reseñar dos veces el mismo juego', async () => {
+    loginAs('user');
+    const review = await reviewService.add({ gameId: 2, user, rating: 4, comment: '  Muy buen juego,   lo recomiendo.  ' });
     expect(review).toEqual(jasmine.objectContaining({ gameId: 2, userId: 2, userName: 'Usuario C.', rating: 4, comment: 'Muy buen juego, lo recomiendo.' }));
-    expect(() => reviewService.add({ gameId: 2, user, rating: 5, comment: 'Otro comentario largo.' })).toThrowError('Ya publicaste una reseña para este juego.');
-    expect(() => reviewService.add({ gameId: 3, user: null, rating: 5, comment: 'Sin sesión no se puede.' })).toThrowError(/iniciar sesión/);
+    expect(db.reviews.getById(review.id)).not.toBeNull();
+    await expectAsync(reviewService.add({ gameId: 2, user, rating: 5, comment: 'Otro comentario largo.' })).toBeRejectedWithError('Ya publicaste una reseña para este juego.');
+    await expectAsync(reviewService.add({ gameId: 3, user: null, rating: 5, comment: 'Sin sesión no se puede.' })).toBeRejectedWithError(/iniciar sesión/);
     expect(displayName({ name: 'Ana' })).toBe('Ana');
   });
 
@@ -76,7 +78,7 @@ describe('Componentes de reseñas', () => {
     expect(screen.getByText('2 reseñas')).toBeTruthy();
   });
 
-  it('ReviewForm valida antes de enviar y entrega los datos por onSubmit', () => {
+  it('ReviewForm valida antes de enviar y entrega los datos por onSubmit', async () => {
     const onSubmit = jasmine.createSpy('onSubmit').and.returnValue(true);
     render(<ReviewForm onSubmit={onSubmit} />);
     fireEvent.click(screen.getByRole('button', { name: 'Publicar reseña' }));
@@ -87,6 +89,7 @@ describe('Componentes de reseñas', () => {
     expect(screen.getByText('30/300')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Publicar reseña' }));
     expect(onSubmit).toHaveBeenCalledWith({ rating: 5, comment: 'Me encantó de principio a fin.' });
+    await until(() => screen.getByLabelText('Comentario').value === '');
     expect(screen.getByLabelText('Comentario').value).toBe('');
   });
 });
@@ -98,13 +101,14 @@ describe('Reseñas integradas en la tienda y el admin', () => {
     expect(screen.queryByRole('button', { name: 'Publicar reseña' })).toBeNull();
   });
 
-  it('un cliente publica una reseña y el promedio se actualiza en vivo', () => {
+  it('un cliente publica una reseña y el promedio se actualiza en vivo', async () => {
     renderApp('/productos/24', { as: 'user' });
     const section = screen.getByRole('region', { name: 'Opiniones de clientes' });
     expect(within(section).getByTestId('review-average').textContent).toBe('5.0');
     fireEvent.click(within(section).getByRole('radio', { name: '3 estrellas' }));
     fireEvent.change(within(section).getByLabelText('Comentario'), { target: { value: 'Bonito, pero algo corto para su precio.' } });
     fireEvent.click(within(section).getByRole('button', { name: 'Publicar reseña' }));
+    await until(() => within(section).getAllByTestId('review-item').length === 2);
     expect(within(section).getAllByTestId('review-item').length).toBe(2);
     expect(within(section).getByTestId('review-average').textContent).toBe('4.0');
     expect(within(section).getByText('Ya publicaste tu reseña de este juego.')).toBeTruthy();
@@ -118,6 +122,7 @@ describe('Reseñas integradas en la tienda y el admin', () => {
     expect(document.querySelectorAll('tbody tr').length).toBe(SEED_REVIEWS.filter(r => r.rating === 4).length);
     fireEvent.click(screen.getAllByLabelText(/Eliminar reseña de/)[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
+    await until(() => db.reviews.getAll().length === total - 1);
     expect(db.reviews.getAll().length).toBe(total - 1);
   });
 });

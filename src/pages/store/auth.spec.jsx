@@ -1,5 +1,6 @@
 import { screen, fireEvent } from '@testing-library/react';
-import { renderApp, fill, currentPath } from '../../test/helpers';
+import { renderApp, fill, currentPath, until } from '../../test/helpers';
+import * as fakeApi from '../../test/fakeApi';
 import { authService } from '../../services/authService';
 import { db } from '../../data/db';
 
@@ -30,25 +31,36 @@ describe('Login (estado del formulario y mocks)', () => {
     expect(screen.queryByText('El correo es obligatorio.')).toBeNull();
   });
 
-  it('muestra el mensaje de error que devuelve el servicio (mock que lanza excepción)', () => {
-    spyOn(authService, 'login').and.throwError('Correo o contraseña incorrectos.');
+  it('muestra el mensaje de error que devuelve el servicio (mock que rechaza la promesa)', async () => {
+    spyOn(authService, 'login').and.returnValue(Promise.reject(new Error('Correo o contraseña incorrectos.')));
     const { container } = renderApp('/login');
     expect(screen.queryByRole('alert')).toBeNull();
     fill(container, 'email', 'user@game.com');
     fill(container, 'password', 'incorrecta');
     fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
-    expect(screen.getByRole('alert').textContent).toContain('Correo o contraseña incorrectos.');
+    expect((await screen.findByRole('alert')).textContent).toContain('Correo o contraseña incorrectos.');
   });
 
-  it('con credenciales válidas redirige al admin según el rol (mock que resuelve)', () => {
-    const login = spyOn(authService, 'login').and.returnValue({ id: 1, name: 'Admin', lastName: 'X', email: 'admin@game.com', role: 'admin' });
-    spyOn(authService, 'currentUser').and.returnValue({ id: 1, name: 'Admin', lastName: 'X', email: 'admin@game.com', role: 'admin' });
+  it('con credenciales válidas redirige al admin según el rol (mock que resuelve)', async () => {
+    const login = spyOn(authService, 'login').and.returnValue(Promise.resolve({ id: 1, name: 'Admin', lastName: 'X', email: 'admin@game.com', role: 'admin' }));
     const { container } = renderApp('/login');
     fill(container, 'email', 'admin@game.com');
     fill(container, 'password', '123456');
     fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
     expect(login).toHaveBeenCalledOnceWith('admin@game.com', '123456');
+    await until(() => currentPath(screen) === '/admin');
     expect(currentPath(screen)).toBe('/admin');
+  });
+
+  it('login real contra la API: guarda el JWT y carga los datos del administrador', async () => {
+    const { container } = renderApp('/login');
+    fill(container, 'email', 'admin@game.com');
+    fill(container, 'password', '123456');
+    fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
+    await screen.findByRole('navigation', { name: 'Administración' });
+    expect(JSON.parse(localStorage.getItem('lv_session')).accessToken).toBe('token-1');
+    expect(db.users.getAll().length).toBe(2);
+    expect(fakeApi.requests.map(r => `${r.method} ${r.path}`)).toContain('POST /auth/login');
   });
 });
 
@@ -82,20 +94,20 @@ describe('Registro de usuario', () => {
     expect([...comuna.options].map(o => o.value)).toContain('Viña del Mar');
   });
 
-  it('crea la cuenta, inicia sesión y vuelve al inicio', () => {
+  it('crea la cuenta en la API, inicia sesión y vuelve al inicio', async () => {
     const { container } = renderApp('/registro');
     fillValid(container);
     fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
-    expect(currentPath(screen)).toBe('/');
-    expect(db.users.getAll().some(user => user.email === 'ana@mail.cl')).toBeTrue();
+    await until(() => currentPath(screen) === '/');
     expect(screen.getByRole('button', { name: /Ana/ })).toBeTruthy();
+    expect(fakeApi.findUser('ana@mail.cl').role).toBe('usuario');
   });
 
-  it('muestra error si el correo ya existe', () => {
+  it('muestra error si el correo ya existe', async () => {
     const { container } = renderApp('/registro');
     fillValid(container);
     fill(container, 'email', 'user@game.com');
     fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
-    expect(screen.getByRole('alert').textContent).toContain('ya está registrado');
+    expect((await screen.findByRole('alert')).textContent).toContain('ya está registrado');
   });
 });

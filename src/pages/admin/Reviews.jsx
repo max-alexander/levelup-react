@@ -22,9 +22,13 @@ export default function ReviewModeration() {
     .sort((a, b) => new Date(b.date) - new Date(a.date));
   const titleOf = gameId => games.find(game => game.id === gameId)?.title ?? 'Producto eliminado';
 
-  const confirmDelete = () => {
-    reviewService.remove(toDelete.id);
-    notify('Reseña eliminada', `De ${toDelete.userName}`, 'info');
+  const confirmDelete = async () => {
+    try {
+      await reviewService.remove(toDelete.id);
+      notify('Reseña eliminada', `De ${toDelete.userName}`, 'info');
+    } catch (err) {
+      notify('No se pudo eliminar', err.message, 'danger');
+    }
     setToDelete(null);
   };
 

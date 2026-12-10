@@ -1,11 +1,15 @@
-// Proceso de compra: valida stock, simula la pasarela de pago y registra la orden.
+// Proceso de compra en el frontend: calcula el resumen del carrito y envía la orden a la API.
+// El backend vuelve a validar stock, recalcula los precios desde la BD y procesa el pago (pasarela simulada).
 import { db } from '../data/db';
 import { finalPrice } from '../utils/format';
+import { apiClient } from './apiClient';
 
-/** Tarjeta de prueba que la pasarela simulada siempre rechaza (similar a las test cards de Stripe). */
+/** Tarjeta de prueba que la pasarela simulada del backend siempre rechaza (similar a las test cards de Stripe). */
 export const DECLINED_CARD = '4000000000000002';
 
 export const COUPONS = { LEVEL10: 0.1 };
+
+const GUEST_CODES_KEY = 'lv_guest_orders';
 
 export function calculateTotals(items, coupon = null) {
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -14,7 +18,7 @@ export function calculateTotals(items, coupon = null) {
   return { subtotal, couponDiscount, total: subtotal - couponDiscount };
 }
 
-/** Convierte el carrito ({id, quantity}) en líneas de orden con el precio vigente. */
+/** Convierte el carrito ({id, quantity}) en líneas de orden con el precio vigente (vista previa del resumen). */
 export function buildOrderItems(cart, games = db.games.getAll()) {
   return cart.map(line => {
     const game = games.find(g => g.id === line.id);
@@ -24,38 +28,40 @@ export function buildOrderItems(cart, games = db.games.getAll()) {
   });
 }
 
-export const paymentGateway = {
-  /** Simula la respuesta de la pasarela. Se espía/mockea en las pruebas. */
-  charge({ cardNumber }) {
-    const digits = String(cardNumber).replace(/\D/g, '');
-    return digits === DECLINED_CARD
-      ? { approved: false, message: 'La tarjeta fue rechazada por el emisor.' }
-      : { approved: true, authorization: `AUT-${Date.now().toString().slice(-6)}` };
+const guestCodes = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(GUEST_CODES_KEY)) ?? {};
+  } catch {
+    return {};
   }
 };
 
 export const orderService = {
-  checkout({ cart, coupon, customer, address, payment, userId = null, retryOrderId = null }) {
+  /** POST /orders/checkout. Devuelve la orden con estado "pagada" o "rechazada". */
+  async checkout({ cart, coupon, customer, address, payment, retryOrderId = null }) {
     if (!cart?.length) throw new Error('El carrito está vacío.');
-    const items = buildOrderItems(cart);
-    const totals = calculateTotals(items, coupon);
-    const result = paymentGateway.charge(payment);
-    const status = result.approved ? 'pagada' : 'rechazada';
-    const base = {
-      userId, customer, address, items, ...totals, status, date: new Date().toISOString(),
-      paymentMessage: result.message ?? 'Pago aprobado', authorization: result.authorization ?? null
-    };
+    buildOrderItems(cart); // validación rápida en el cliente antes de llamar a la API
+    const order = await apiClient.post('/orders/checkout', {
+      cart: cart.map(line => ({ id: line.id, quantity: line.quantity })),
+      coupon: coupon ?? null, customer, address, payment, retryOrderId
+    });
+    db.orders.upsertLocal(order);
+    if (!order.userId) sessionStorage.setItem(GUEST_CODES_KEY, JSON.stringify({ ...guestCodes(), [order.id]: order.code }));
+    if (order.status === 'pagada') await db.games.load(); // el stock cambió en el servidor
+    return order;
+  },
 
-    const order = retryOrderId && db.orders.getById(retryOrderId)
-      ? db.orders.update(retryOrderId, base)
-      : db.orders.create({ ...base, code: `LV-${Date.now().toString().slice(-8)}` });
+  /** Busca una orden que no está en caché (por ejemplo, al recargar la página de resultado del pago). */
+  async fetch(id) {
+    const code = guestCodes()[id];
+    const order = await apiClient.get(`/orders/${id}${code ? `?code=${encodeURIComponent(code)}` : ''}`);
+    db.orders.upsertLocal(order);
+    return order;
+  },
 
-    if (result.approved) {
-      items.forEach(item => {
-        const game = db.games.getById(item.id);
-        db.games.update(item.id, { stock: game.stock - item.quantity });
-      });
-    }
+  async updateStatus(id, status) {
+    const order = await apiClient.patch(`/orders/${id}/status`, { status });
+    db.orders.upsertLocal(order);
     return order;
   },
 
